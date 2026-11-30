@@ -8,6 +8,10 @@ D = os.path.dirname(os.path.abspath(__file__))
 FR = os.path.join(D, "frames")
 os.makedirs(FR, exist_ok=True)
 
+# Buka scene yang sudah dibangun (Cycles CPU). Tanpa ini Blender memakai
+# scene default (EEVEE) yang gagal di GitHub tanpa GPU.
+bpy.ops.wm.open_mainfile(filepath=os.path.join(D, "scene.blend"))
+
 S = bpy.context.scene
 for f in (1, 75, 150, 225, 300):
     S.frame_set(f)
