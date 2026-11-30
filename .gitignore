@@ -1,0 +1,5 @@
+# Blender & render output
+*.blend
+*.blend1
+frames/
+__pycache__/
