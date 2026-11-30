@@ -1,0 +1,48 @@
+name: Render Video 10s
+
+# Render animasi 10 detik (300 frame @ 30fps, vertikal 1080x1920) jadi MP4 di GitHub Actions.
+# Dijalankan manual dari tab Actions (workflow_dispatch) karena lama.
+# PERHATIAN: 300 frame ~10 jam, melebihi batas 360 menit. Pecah render dulu sebelum jalan.
+on:
+  workflow_dispatch:
+
+jobs:
+  render-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Download Blender 4.5.0
+        run: |
+          wget -q https://download.blender.org/release/Blender4.5/blender-4.5.0-linux-x64.tar.xz
+          tar -xf blender-4.5.0-linux-x64.tar.xz
+
+      - name: Build scene (.blend)
+        run: ./blender-4.5.0-linux-x64/blender -b --python scene.py
+
+      - name: Render 300 frame (10 detik, 30fps)
+        run: ./blender-4.5.0-linux-x64/blender -b --python render_video.py
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Encode MP4 (ffmpeg)
+        run: |
+          ffmpeg -y -framerate 30 -i frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 20 piston-10s.mp4
+          ls -lh piston-10s.mp4
+
+      - name: Upload video MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-10s
+          path: piston-10s.mp4
+          if-no-files-found: error
+
+      - name: Upload frames (cadangan)
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-300
+          path: frames/
+          if-no-files-found: error
